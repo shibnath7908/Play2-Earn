@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Play2 Earn Admin</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--text:#111628;--muted:#667089;--line:#e4e8f1;--accent:#4f46e5;--accent-2:#7c3aed;--soft:#eeedfd;--danger:#d92d20;--ok:#079455;--shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -16px rgba(16,24,40,.18)}
+:root[data-theme=dark]{--bg:#0d1017;--card:#171b26;--text:#eef0f7;--muted:#929bb3;--line:#272d3d;--accent:#7b74ff;--accent-2:#a46bff;--soft:#24234a;--danger:#ff6b61;--ok:#3ccb7f;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:22px;letter-spacing:-.02em}
+h2{font-size:18px;letter-spacing:-.01em}
+.muted{color:var(--muted);font-size:13px}
+.center{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.spinner{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;display:grid;place-items:center;font-size:20px;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.stat{padding:12px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.section{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+
+.card{padding:14px;margin-bottom:10px}
+.card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card-title{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow{min-width:0;flex:1}
+.ellipsis{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{background:var(--soft);color:var(--accent);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:650;white-space:nowrap}
+.short{margin:10px 0;padding:9px 11px;border:1px dashed var(--line);border-radius:10px;font-size:13px}
+.meta{display:flex;gap:14px;margin-bottom:12px}
+.actions{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.actions .btn{padding:0 4px;font-size:13px}
+
+.btn{min-height:40px;border-radius:11px;background:var(--soft);color:var(--accent);font-weight:600;font-size:14px;padding:0 10px}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+.btn.danger{color:var(--danger);background:transparent;border:1px solid var(--line)}
+.btn.block{width:100%;min-height:50px;font-size:16px}
+.empty{text-align:center;padding:36px 20px}
+
+.overlay{position:fixed;inset:0;background:rgba(6,8,15,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.field{display:block;margin-top:14px}
+.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 13px;font-size:16px}
+.stepper{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:4px}
+.stepper button{width:48px;height:40px;border-radius:9px;background:var(--card);font-size:22px}
+.stepper output{font-size:18px;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:20px}
+
+.gate{min-height:86vh;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
+.gate .card{padding:28px 20px}
+.ring{--p:0;width:132px;height:132px;border-radius:50%;margin:22px auto;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;transition:background .3s}
+.ring div{width:108px;height:108px;border-radius:50%;background:var(--card);display:grid;place-content:center}
+.ring b{font-size:28px;font-variant-numeric:tabular-nums}
+.ring.done{background:var(--ok)}
+
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-150%);visibility:hidden;background:#1c2133;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;width:max-content;text-align:center;transition:.25s;z-index:20}
+#toast.show{transform:translate(-50%,0);visibility:visible}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.spinner{animation:spin 2s linear infinite!important}}
+
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px -18px rgba(16,24,40,.35)}
+.nav[hidden]{display:none}
+.nav-inner{max-width:520px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:10.5px;font-weight:600;color:var(--muted);border-radius:12px}
+.nav-item[aria-current=page]{color:var(--accent)}
+.icon{display:grid;place-items:center;width:40px;height:28px;border-radius:99px}
+.icon svg{width:21px;height:21px}
+.nav-item[aria-current=page] .icon{background:var(--soft)}
+.create .icon{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-radius:20px;padding:20px;margin-bottom:12px}
+.hero-label{font-size:13px;opacity:.88}
+.hero-value{font-size:40px;font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero .btn{margin-top:14px;width:100%;background:#fff;color:#111628}
+.row-item{display:flex;align-items:center;gap:12px}
+.link-button{color:var(--accent);font-weight:600;font-size:13px;padding:6px}
+.search{background:var(--card);margin-bottom:12px}
+.info{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.info:last-child{border-bottom:0}
+.spaced{margin-top:10px}
+#toast{z-index:20}
+.login-wrap{min-height:84vh;display:flex;flex-direction:column;justify-content:center}
+.login-wrap form{display:flex;flex-direction:column;gap:14px}
+
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<main id="app"><div class="center"><div class="spinner" role="status" aria-label="Loading"></div></div></main>
+<nav id="nav" class="nav" aria-label="Admin" hidden></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* =====================================================================
+   ADMIN PANEL (alada file). Link banano, edit, delete ar stats dekha.
+   index.html (user app) er sathe SAME firebase config boshan.
+   ===================================================================== */
+const CONFIG = {
+  firebase: {
+    apiKey: 'AIzaSyDrLXK7R-qYki5uCKySkddjv0KNMsCwR58',
+    authDomain: 'play2-earn.firebaseapp.com',
+    projectId: 'play2-earn',
+    appId: '1:805178955295:web:e89438081cf33b6e69272a',
+  },
+  botUsername: 'Play2earn07_bot',   // @ chhara
+  defaultAdCount: 2,                 // notun link e default koyta ad
+};
+/* ======================= ER NICHE KICHU BODLANOR DORKAR NEI ======================= */
+const FIREBASE_CDN = 'https://www.gstatic.com/firebasejs/13.5.1';
+const SHARDS = 10; // must match index.html
+const ALPHABET = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const MAX_ADS = 10;
+
+const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+const tg = window.Telegram?.WebApp?.initData ? window.Telegram.WebApp : {
+  initData: '', initDataUnsafe: {}, colorScheme: dark ? 'dark' : 'light', ready() {}, expand() {}, isVersionAtLeast: () => false,
+  openLink: (url) => window.open(url, '_blank', 'noopener'), openTelegramLink: (url) => window.open(url, '_blank', 'noopener'),
+};
+const root = document.getElementById('app');
+const nav = document.getElementById('nav');
+document.documentElement.dataset.theme = tg.colorScheme === 'dark' ? 'dark' : 'light';
+/* ---------- helpers ---------- */
+function h(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
+    else if (key in el) el[key] = value;
+    else el.setAttribute(key, value);
+  }
+  el.append(...children.filter((c) => c !== null && c !== false && c !== undefined));
+  return el;
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const supports = (v) => Boolean(tg?.isVersionAtLeast?.(v));
+const haptic = (type) => supports('6.1') && tg.HapticFeedback.notificationOccurred(type);
+
+let toastTimer;
+function toast(message) {
+  const el = document.getElementById('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function screen(title, message, button) {
+  hideNav();
+  root.replaceChildren(h('div', { className: 'center' }, h('div', { className: 'logo' }, '🔗'), h('h1', {}, title), h('p', { className: 'muted' }, message), button));
+}
+
+
+const state = { links: [], defaultAdCount: CONFIG.defaultAdCount, tab: 'home', search: '', loaded: false };
+
+async function loadLinks() {
+  state.links = (await api('list')).links;
+  state.loaded = true;
+  render();
+}
+
+async function copy(text, done = 'Link copied') {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = h('textarea', { value: text });
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    if (!ok) return toast('Could not copy. Press and hold the link instead.');
+  }
+  haptic('success');
+  toast(done);
+}
+
+function share(link) {
+  const url = `https://t.me/share/url?url=${encodeURIComponent(link.shortUrl)}&text=${encodeURIComponent(link.title || '')}`;
+  tg.openTelegramLink(url);
+}
+
+const confirmAsk = (message) =>
+  new Promise((resolve) => (supports('6.2') ? tg.showConfirm(message, resolve) : resolve(window.confirm(message))));
+async function remove(link) {
+  if (!(await confirmAsk('Delete this link? It will stop working.'))) return;
+  try {
+    await api('delete', { code: link.code });
+    state.links = state.links.filter((l) => l.code !== link.code);
+    render();
+    toast('Link deleted');
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
+function openSheet(link) {
+  let ads = link ? link.adCount : state.defaultAdCount;
+  const url = h('input', { className: 'input', type: 'url', inputMode: 'url', placeholder: 'https://example.com/your-page', value: link?.url ?? '', autocomplete: 'off' });
+  const title = h('input', { className: 'input', placeholder: 'My download link', value: link?.title ?? '', maxLength: 80 });
+  const count = h('output', {}, String(ads));
+  const step = (delta) => {
+    ads = Math.min(MAX_ADS, Math.max(0, ads + delta));
+    count.textContent = String(ads);
+  };
+  const save = h('button', { className: 'btn primary', type: 'submit' }, link ? 'Save changes' : 'Create short link');
+  const close = () => {
+    overlay.remove();
+    if (supports('6.1')) tg.BackButton.offClick(close).hide();
+  };
+  const form = h('form', {
+    className: 'sheet',
+    noValidate: true,
+    onsubmit: async (event) => {
+      event.preventDefault();
+      if (save.disabled) return;
+      if (!url.value.trim()) return toast('Paste a link first');
+      save.disabled = true;
+      save.textContent = link ? 'Saving…' : 'Creating…';
+      try {
+        const saved = await api(link ? 'update' : 'create', { code: link?.code, url: url.value, title: title.value, adCount: ads });
+        state.links = link ? state.links.map((l) => (l.code === saved.code ? saved : l)) : [saved, ...state.links];
+        close();
+        render();
+        haptic('success');
+        if (link) toast('Saved');
+        else showCreated(saved);
+      } catch (err) {
+        save.disabled = false;
+        save.textContent = link ? 'Save changes' : 'Create short link';
+        toast(err.message);
+      }
+    },
+  },
+    h('h2', {}, link ? 'Edit link' : 'New short link'),
+    h('label', { className: 'field' }, h('span', {}, 'Destination link'), url),
+    h('label', { className: 'field' }, h('span', {}, 'Title (optional)'), title),
+    h('div', { className: 'field' },
+      h('span', {}, 'Ads before redirect'),
+      h('div', { className: 'stepper' },
+        h('button', { type: 'button', ariaLabel: 'Fewer ads', onclick: () => step(-1) }, '−'),
+        count,
+        h('button', { type: 'button', ariaLabel: 'More ads', onclick: () => step(1) }, '+'))),
+    h('div', { className: 'row' }, h('button', { className: 'btn', type: 'button', onclick: close }, 'Cancel'), save));
+  const overlay = h('div', { className: 'overlay', onclick: (e) => e.target === overlay && close() }, form);
+  document.body.append(overlay);
+  if (supports('6.1')) tg.BackButton.onClick(close).show();
+}
+
+async function refresh() {
+  try { await loadLinks(); toast('Updated'); } catch (err) { toast(err.message); }
+}
+const refreshButton = () => h('button', { className: 'btn', type: 'button', 'aria-label': 'Refresh', onclick: refresh }, '↻');
+
+function showCreated(link) {
+  const close = () => {
+    overlay.remove();
+    if (supports('6.1')) tg.BackButton.offClick(close).hide();
+  };
+  const overlay = h('div', { className: 'overlay', onclick: (e) => e.target === overlay && close() },
+    h('div', { className: 'sheet' },
+      h('h2', {}, '✅ Short link ready'),
+      h('p', { className: 'muted spaced' }, `${link.adCount} ${link.adCount === 1 ? 'ad' : 'ads'} will play before the redirect.`),
+      h('div', { className: 'short spaced', style: 'word-break:break-all;user-select:all' }, link.shortUrl),
+      h('div', { className: 'row', style: 'grid-template-columns:1fr 1fr;margin-top:14px' },
+        h('button', { className: 'btn primary', type: 'button', onclick: () => copy(link.shortUrl) }, 'Copy'),
+        h('button', { className: 'btn', type: 'button', onclick: () => share(link) }, 'Share')),
+      h('button', { className: 'btn block spaced', type: 'button', onclick: () => tg.openTelegramLink(link.shortUrl) }, 'Test link'),
+      h('button', { className: 'btn block spaced', type: 'button', onclick: close }, 'Done')));
+  document.body.append(overlay);
+  if (supports('6.1')) tg.BackButton.onClick(close).show();
+}
+
+function linkCard(link) {
+  const action = (label, onclick, extra = '') => h('button', { className: `btn ${extra}`, type: 'button', onclick }, label);
+  return h('article', { className: 'card' },
+    h('div', { className: 'card-top' },
+      h('div', { className: 'grow' },
+        h('div', { className: 'card-title' }, link.title || new URL(link.url).hostname),
+        h('div', { className: 'muted ellipsis' }, link.url)),
+      h('span', { className: 'badge' }, `${link.adCount} ${link.adCount === 1 ? 'ad' : 'ads'}`)),
+    h('div', { className: 'short ellipsis' }, link.shortUrl),
+    h('div', { className: 'meta muted' }, h('span', {}, `👆 ${link.clicks} clicks`), h('span', {}, `✅ ${link.completed} done`), h('span', {}, `📺 ${link.adViews} ads`)),
+    h('div', { className: 'actions' },
+      action('Copy', () => copy(link.shortUrl)),
+      action('Share', () => share(link)),
+      action('Test', () => tg.openTelegramLink(link.shortUrl)),
+      action('Edit', () => openSheet(link)),
+      action('Delete', () => remove(link), 'danger')));
+}
+
+
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+  links: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
+};
+function icon(name) {
+  const el = h('span', { className: 'icon' });
+  el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  return el;
+}
+const hideNav = () => { nav.hidden = true; };
+
+function goTo(tab) {
+  state.tab = tab;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderNav() {
+  const item = (tab, label) => h('button', { type: 'button', className: 'nav-item', 'aria-current': state.tab === tab ? 'page' : 'false', onclick: () => goTo(tab) }, icon(tab), h('span', {}, label));
+  nav.replaceChildren(h('div', { className: 'nav-inner' }, item('home', 'Home'), item('links', 'Links'), item('account', 'Account')));
+  nav.hidden = false;
+}
+
+const pageHeader = (title, subtitle, action) =>
+  h('header', { className: 'header' },
+    h('div', { className: 'logo' }, icon('links')),
+    h('div', { className: 'grow' }, h('h1', {}, title), h('div', { className: 'muted' }, subtitle)),
+    action);
+
+const emptyCard = (title, message) => h('div', { className: 'card empty' }, h('h2', {}, title), h('p', { className: 'muted' }, message));
+
+function homePage() {
+  const total = (key) => state.links.reduce((sum, l) => sum + l[key], 0);
+  const clicks = total('clicks');
+  const rate = clicks ? Math.min(100, Math.round((total('completed') / clicks) * 100)) : 0;
+  const stat = (label, value) => h('div', { className: 'stat' }, h('b', {}, value.toLocaleString()), h('span', { className: 'muted' }, label));
+  const top = [...state.links].sort((a, b) => b.clicks - a.clicks).slice(0, 3).filter((l) => l.clicks > 0);
+  const row = (link) =>
+    h('div', { className: 'card row-item' },
+      h('div', { className: 'grow' },
+        h('div', { className: 'card-title' }, link.title || new URL(link.url).hostname),
+        h('div', { className: 'muted' }, `${link.clicks} clicks • ${link.adViews} ad views`)),
+      h('button', { className: 'btn', type: 'button', onclick: () => copy(link.shortUrl) }, 'Copy'));
+
+  return [
+    pageHeader('Admin', 'Play2 Earn links', refreshButton()),
+    h('section', { className: 'hero' },
+      h('div', { className: 'hero-label' }, 'Total ad views'),
+      h('div', { className: 'hero-value' }, total('adViews').toLocaleString()),
+      h('div', { className: 'hero-label' }, `${rate}% of clicks finished all ads`),
+      h('button', { className: 'btn', type: 'button', onclick: () => openSheet() }, '＋ Create short link')),
+    h('section', { className: 'stats' }, stat('Links', state.links.length), stat('Clicks', clicks), stat('Completed', total('completed'))),
+    h('div', { className: 'section' },
+      h('h2', {}, 'Top links'),
+      h('button', { className: 'link-button', type: 'button', onclick: () => goTo('links') }, 'View all')),
+    ...(top.length ? top.map(row) : [emptyCard('No clicks yet', 'Share a short link to see your best performers here.')]),
+  ];
+}
+
+function linksPage() {
+  const list = h('div');
+  const fill = () => {
+    const q = state.search.trim().toLowerCase();
+    const found = state.links.filter((l) => !q || `${l.title} ${l.url} ${l.code}`.toLowerCase().includes(q));
+    list.replaceChildren(...(found.length
+      ? found.map(linkCard)
+      : [state.links.length ? emptyCard('Nothing found', 'Try a different search.') : emptyCard('No links yet', 'Tap Create to make your first short link.')]));
+  };
+  const search = h('input', {
+    className: 'input search', type: 'search', placeholder: 'Search links', value: state.search, 'aria-label': 'Search links',
+    oninput: (e) => { state.search = e.target.value; fill(); },
+  });
+  fill();
+  return [pageHeader('Your links', `${state.links.length} total`, h('div', { style: 'display:flex;gap:6px' }, refreshButton(), h('button', { className: 'btn primary', type: 'button', onclick: () => openSheet() }, '＋ New'))), search, list];
+}
+
+function accountPage() {
+  const user = fb.auth.currentUser;
+  const info = (label, value) => h('div', { className: 'info' }, h('span', { className: 'muted' }, label), h('b', {}, value));
+  return [
+    pageHeader('Account', user.email || 'Admin'),
+    h('div', { className: 'card' },
+      info('Bot', `@${CONFIG.botUsername}`),
+      info('Default ads per link', String(CONFIG.defaultAdCount)),
+      info('Links', String(state.links.length))),
+    h('button', { className: 'btn block spaced', type: 'button', onclick: () => copy(user.uid, 'UID copied') }, 'Copy my UID'),
+    h('a', { className: 'btn block spaced', href: './index.html', style: 'display:flex;align-items:center;justify-content:center;text-decoration:none' }, 'Open user app'),
+    h('button', { className: 'btn danger block spaced', type: 'button', onclick: logout }, 'Logout'),
+  ];
+}
+
+function render() {
+  const pages = { home: homePage, links: linksPage, account: accountPage };
+  root.replaceChildren(...pages[state.tab]());
+  renderNav();
+}
+
+function loginPage() {
+  hideNav();
+  const email = h('input', { className: 'input', type: 'email', placeholder: 'Email', autocomplete: 'username' });
+  const password = h('input', { className: 'input', type: 'password', placeholder: 'Password', autocomplete: 'current-password' });
+  const button = h('button', { className: 'btn primary block', type: 'submit' }, 'Login');
+  root.replaceChildren(h('div', { className: 'login-wrap' }, h('form', {
+    noValidate: true,
+    onsubmit: async (e) => {
+      e.preventDefault();
+      button.disabled = true;
+      try {
+        await fb.signInWithEmailAndPassword(fb.auth, email.value.trim(), password.value);
+        state.tab = 'home';
+        await openDashboard();
+      } catch (err) {
+        button.disabled = false;
+        toast(err.code === 'auth/network-request-failed' ? 'Network problem. Try again.' : 'Login failed. Check email and password.');
+      }
+    },
+  }, h('div', { className: 'logo' }, icon('links')), h('h1', {}, 'Admin login'), h('p', { className: 'muted' }, 'Only the owner can create and manage links.'), email, password, button)));
+}
+
+
+/* ---------- Firebase / Firestore ---------- */
+let fb; // { auth, db, ...sdk functions }
+
+async function connect() {
+  let appSdk, authSdk, store;
+  try {
+    [appSdk, authSdk, store] = await Promise.all([
+      import(`${FIREBASE_CDN}/firebase-app.js`),
+      import(`${FIREBASE_CDN}/firebase-auth.js`),
+      import(`${FIREBASE_CDN}/firebase-firestore.js`),
+    ]);
+  } catch {
+    throw new Error('Could not load Firebase. Check your internet and try again.');
+  }
+  const app = appSdk.initializeApp(CONFIG.firebase);
+  fb = { ...authSdk, ...store, db: store.getFirestore(app), auth: authSdk.getAuth(app) };
+  await fb.auth.authStateReady();
+}
+
+async function withRetry(task, tries = 5) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await task();
+    } catch (err) {
+      const transient = ['unavailable', 'deadline-exceeded', 'resource-exhausted', 'aborted', 'internal'].includes(err?.code);
+      if (!transient || attempt >= tries - 1) throw err;
+      await sleep(300 * 2 ** attempt + Math.random() * 300);
+    }
+  }
+}
+
+const fail = (message, code) => { throw Object.assign(new Error(message), { code }); };
+const linkRef = (code) => (/^[A-Za-z0-9]{4,16}$/.test(code || '') ? fb.doc(fb.db, 'links', code) : fail('This link does not exist', 'not_found'));
+const randomCode = () => Array.from(crypto.getRandomValues(new Uint32Array(7)), (n) => ALPHABET[n % ALPHABET.length]).join('');
+const shortLink = (code, d) => ({ ...d, code, shortUrl: `https://t.me/${CONFIG.botUsername}?startapp=${code}` });
+
+function cleanUrl(input) {
+  let raw = String(input || '').trim();
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) raw = `https://${raw}`;
+  let url;
+  try { url = new URL(raw); } catch { fail('Enter a valid link', 'bad_url'); }
+  if (/\s/.test(String(input).trim()) || !['http:', 'https:'].includes(url.protocol) || !url.hostname.includes('.') || url.username || url.password) fail('Enter a valid link', 'bad_url');
+  if (url.href.length > 2048) fail('Link is too long', 'bad_url');
+  return url.href;
+}
+
+
+async function readLink(code) {
+  const snap = await withRetry(() => fb.getDoc(linkRef(code)));
+  if (!snap.exists()) fail('This link does not exist', 'not_found');
+  return snap.data();
+}
+
+async function firebaseApi(action, p = {}) {
+  if (action === 'list') {
+    const [linksSnap, statsSnap] = await Promise.all([
+      fb.getDocs(fb.query(fb.collection(fb.db, 'links'), fb.orderBy('createdAt', 'desc'))),
+      fb.getDocs(fb.collection(fb.db, 'stats')),
+    ]);
+    const totals = {};
+    for (const d of statsSnap.docs) {
+      const row = (totals[d.id.split('_')[0]] ||= { clicks: 0, completed: 0, adViews: 0 });
+      for (const key of Object.keys(row)) row[key] += d.data()[key] || 0;
+    }
+    return { links: linksSnap.docs.map((d) => shortLink(d.id, { clicks: 0, completed: 0, adViews: 0, ...d.data(), ...totals[d.id] })) };
+  }
+  if (action === 'create' || action === 'update') {
+    const adCount = Number(p.adCount);
+    if (!Number.isInteger(adCount) || adCount < 0 || adCount > MAX_ADS) fail('Ads must be between 0 and 10', 'bad_ads');
+    const fields = { url: cleanUrl(p.url), title: String(p.title || '').trim().slice(0, 80), adCount };
+    if (action === 'update') {
+      await fb.updateDoc(linkRef(p.code), fields);
+      return shortLink(p.code, await readLink(p.code));
+    }
+    const code = randomCode();
+    const data = { ...fields, createdAt: Date.now() };
+    await fb.setDoc(linkRef(code), data);
+    return shortLink(code, { ...data, clicks: 0, completed: 0, adViews: 0 });
+  }
+  if (action === 'delete') {
+    await Promise.all([
+      fb.deleteDoc(linkRef(p.code)),
+      ...Array.from({ length: SHARDS }, (_, i) => fb.deleteDoc(fb.doc(fb.db, 'stats', `${p.code}_${i}`))),
+    ]);
+    return {};
+  }
+  fail('Unknown action', 'bad_action');
+}
+
+async function api(action, payload) {
+  try {
+    return await firebaseApi(action, payload);
+  } catch (err) {
+    if (err.code === 'permission-denied') fail('Permission denied. Firestore rules e admin UID check korun.', 'denied');
+    if (err.code === 'unavailable') fail('Network problem. Check your internet and try again.', 'network');
+    throw err;
+  }
+}
+
+/* ---------- admin session ---------- */
+async function logout() {
+  await fb.signOut(fb.auth);
+  Object.assign(state, { links: [], tab: 'home', search: '', loaded: false });
+  loginPage();
+}
+
+async function openDashboard() {
+  try {
+    await loadLinks();
+  } catch (err) {
+    const uid = fb.auth.currentUser.uid;
+    hideNav();
+    if (err.code !== 'denied') return screen('Something went wrong', err.message, h('button', { className: 'btn primary', type: 'button', onclick: openDashboard }, 'Try again'));
+    screen('Ek step baki', `Ei UID ta firestore.rules e boshiye Publish korun: ${uid}`,
+      h('div', {},
+        h('button', { className: 'btn primary', type: 'button', onclick: () => copy(uid, 'UID copied') }, 'Copy UID'), ' ',
+        h('button', { className: 'btn', type: 'button', onclick: openDashboard }, 'Try again'), ' ',
+        h('button', { className: 'btn', type: 'button', onclick: logout }, 'Logout')));
+  }
+}
+
+async function boot() {
+  tg.ready();
+  tg.expand();
+  try {
+    const missing = Object.entries({ ...CONFIG.firebase, botUsername: CONFIG.botUsername }).filter(([, v]) => !v || v.includes('PASTE')).map(([k]) => k);
+    if (missing.length) return screen('Setup incomplete', `admin.html e thik korun: ${missing.join(', ')}`);
+    await connect();
+    if (!fb.auth.currentUser) return loginPage();
+    await openDashboard();
+  } catch (err) {
+    screen('Something went wrong', err.message, h('button', { className: 'btn primary', type: 'button', onclick: () => location.reload() }, 'Try again'));
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
